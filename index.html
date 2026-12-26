@@ -161,6 +161,7 @@
         color: var(--red);
         font-size: 0.9rem;
         margin-top: 6px;
+        padding-bottom: 12px;
         min-height: 1.2em;
       }
       .hidden {
@@ -279,7 +280,7 @@
           >
           <div class="opts" id="pickupOpts"></div>
           <label for="note"
-            >Days or times that don't work for you
+            >Days or times that work for you
             <span class="price">(optional)</span></label
           >
           <input
@@ -396,13 +397,38 @@
 
       /* ---------- season: next CNY, year and pickup weeks (all automatic) ---------- */
       const CNY_DATES = {
-        2025: "2025-01-29", 2026: "2026-02-17", 2027: "2027-02-06", 2028: "2028-01-26",
-        2029: "2029-02-13", 2030: "2030-02-03", 2031: "2031-01-23", 2032: "2032-02-11",
-        2033: "2033-01-31", 2034: "2034-02-19", 2035: "2035-02-08", 2036: "2036-01-28",
-        2037: "2037-02-15", 2038: "2038-02-04", 2039: "2039-01-24", 2040: "2040-02-12",
+        2025: "2025-01-29",
+        2026: "2026-02-17",
+        2027: "2027-02-06",
+        2028: "2028-01-26",
+        2029: "2029-02-13",
+        2030: "2030-02-03",
+        2031: "2031-01-23",
+        2032: "2032-02-11",
+        2033: "2033-01-31",
+        2034: "2034-02-19",
+        2035: "2035-02-08",
+        2036: "2036-01-28",
+        2037: "2037-02-15",
+        2038: "2038-02-04",
+        2039: "2039-01-24",
+        2040: "2040-02-12",
       };
       const DAY = 864e5,
-        MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        MON = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
       const ymd = (str) => {
         const [y, m, d] = str.split("-").map(Number);
         return Date.UTC(y, m - 1, d);
@@ -412,17 +438,31 @@
         // table first; browser's Chinese calendar only as a backup beyond 2040
         if (CNY_DATES[y]) return CNY_DATES[y];
         try {
-          const f = new Intl.DateTimeFormat("en-u-ca-chinese", { timeZone: "Asia/Singapore", month: "numeric", day: "numeric" });
-          for (let t = Date.UTC(y, 0, 19, 4); t <= Date.UTC(y, 2, 1, 4); t += DAY) {
-            const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+          const f = new Intl.DateTimeFormat("en-u-ca-chinese", {
+            timeZone: "Asia/Singapore",
+            month: "numeric",
+            day: "numeric",
+          });
+          for (
+            let t = Date.UTC(y, 0, 19, 4);
+            t <= Date.UTC(y, 2, 1, 4);
+            t += DAY
+          ) {
+            const p = Object.fromEntries(
+              f.formatToParts(new Date(t)).map((x) => [x.type, x.value]),
+            );
             if (p.month === "1" && p.day === "1") return iso(t);
           }
         } catch (e) {}
         return null;
       }
       function weekLabel(a, b) {
-        const A = new Date(a), B = new Date(b),
-          d1 = A.getUTCDate(), d2 = B.getUTCDate(), m1 = MON[A.getUTCMonth()], m2 = MON[B.getUTCMonth()];
+        const A = new Date(a),
+          B = new Date(b),
+          d1 = A.getUTCDate(),
+          d2 = B.getUTCDate(),
+          m1 = MON[A.getUTCMonth()],
+          m2 = MON[B.getUTCMonth()];
         if (a === b) return `${d1} ${m1}`;
         return m1 === m2 ? `${d1} - ${d2} ${m1}` : `${d1} ${m1} - ${d2} ${m2}`;
       }
@@ -434,12 +474,17 @@
           cny = cnyFor(y);
           if (!cny || ymd(cny) < today) cny = cnyFor(y + 1); // this year's CNY has passed: plan for next year's
         }
-        if (!cny) throw new Error("Could not work out the CNY date: set cnyDate in CONFIG");
-        const c = ymd(cny), last = c - CONFIG.lastPickupDaysBeforeCny * DAY;
+        if (!cny)
+          throw new Error(
+            "Could not work out the CNY date: set cnyDate in CONFIG",
+          );
+        const c = ymd(cny),
+          last = c - CONFIG.lastPickupDaysBeforeCny * DAY;
         const lastMon = last - ((new Date(last).getUTCDay() + 6) % 7) * DAY; // Monday of the last pickup week
         const weeks = [];
         for (let i = CONFIG.numWeeks - 1, n = 1; i >= 0; i--, n++) {
-          const start = lastMon - i * 7 * DAY, end = Math.min(start + 6 * DAY, last);
+          const start = lastMon - i * 7 * DAY,
+            end = Math.min(start + 6 * DAY, last);
           weeks.push({ week: n, label: weekLabel(start, end) });
         }
         return { year: new Date(c).getUTCFullYear(), cny, weeks };
@@ -459,11 +504,13 @@
       $("priceNote").innerHTML = `(<b>$${CONFIG.pricePerBottle}</b> each)`;
       if (!CONFIG.appsScriptUrl) $("mockBar").classList.remove("hidden");
       else $("mockBar").classList.add("hidden");
-      SEASON.weeks.concat([{ week: 0, label: CONFIG.flexibleLabel }]).forEach((o) => {
-        const l = document.createElement("label");
-        l.innerHTML = `<input type="radio" name="pickup" value="${o.label}" data-week="${o.week}"> <span>${o.label}</span>`;
-        $("pickupOpts").appendChild(l);
-      });
+      SEASON.weeks
+        .concat([{ week: 0, label: CONFIG.flexibleLabel }])
+        .forEach((o) => {
+          const l = document.createElement("label");
+          l.innerHTML = `<input type="radio" name="pickup" value="${o.label}" data-week="${o.week}"> <span>${o.label}</span>`;
+          $("pickupOpts").appendChild(l);
+        });
       if (CONFIG.containerImage) {
         // shows only if the image file exists
         const im = $("containerImg");
@@ -491,7 +538,9 @@
       async function loadStatus() {
         if (!CONFIG.appsScriptUrl) return; // mock mode: everything open
         try {
-          const st = await (await fetch(CONFIG.appsScriptUrl + "?season=" + SEASON.year)).json();
+          const st = await (
+            await fetch(CONFIG.appsScriptUrl + "?season=" + SEASON.year)
+          ).json();
           if (st.closed)
             return closeOrders(
               "Orders are now closed. Thank you for your support!",
