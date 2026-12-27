@@ -15,7 +15,7 @@ Customer's phone                      Google (free)
 ```
 
 1. Customer enters name, phone, number of bottles and preferred pickup week.
-2. The backend checks there is stock, saves the order and returns an order number like `PT-014`.
+2. The backend checks there is stock, saves the order and returns a random order number like `PT-48271`. It is random on purpose, so customers can't tell how many orders came before theirs.
 3. The page shows a **PayNow QR** with the exact amount and the order number as the reference. People press-and-hold to save it, then upload it in their banking app.
 4. "I have paid!" or "I'll pay later" is recorded against the order. **You** confirm real payments by matching the order number in your bank app, then tick **Paid?** in the Sheet.
 
@@ -45,7 +45,7 @@ Nothing to edit for these:
 
 ## Each year: checklist (about 5 minutes)
 
-1. **Nothing to reset.** Every order is stamped with its season (year) in the `Season` column, so all years live together in the one `Orders` tab. Caps, order numbers (PT-001...) and the Summary top block count the current season only. The `Summary` tab also has an **All years** table. To look at one year, filter the `Season` column in `Orders`.
+1. **Nothing to reset.** Every order is stamped with its season (year) in the `Season` column, so all years live together in the one `Orders` tab. Caps and the Summary top block count the current season only. Order numbers are random and never reused. The `Summary` tab also has an **All years** table. To look at one year, filter the `Season` column in `Orders`.
 2. **Set your numbers** at the top of `Code.gs`: `TOTAL_CAP` (bottles you'll make), `PRICE`, and `WEEK_CAPS` (e.g. `{ 1: 30 }` = 30 bottles in pickup week 1; `{}` = no per-week limit). Then **Deploy > Manage deployments > pencil > New version > Deploy**.
 3. **Check `index.html` CONFIG:** `pricePerBottle` (must match `PRICE` in `Code.gs`), `containerCaption`, photos. Replace `background-header.jpg` / `container.webp` if you have new photos.
 4. **Check the pickup weeks** shown on the live page look right. Adjust `numWeeks` / `lastPickupDaysBeforeCny` if needed. Edit the file on GitHub (pencil icon > Commit) and it updates in a minute or two.
@@ -64,9 +64,9 @@ Nothing to edit for these:
 | `merchantName` | Name shown in the banking app (max 25 characters) |
 | `numWeeks`, `lastPickupDaysBeforeCny`, `flexibleLabel` | Pickup weeks (see above) |
 | `cnyDate` | Optional override like `"2027-02-06"`. Leave `""` for automatic |
-| `ownQrImage` | Optional own PayNow QR image. The customer then has to type the amount and order number themselves |
+| `ownQrImage` | Leave empty (recommended): the page generates a PayNow QR that already contains the amount and order number. Or give the name of your own fixed QR image (e.g. `paynow.jpg`); then the customer has to type the amount and order number themselves |
 | `containerImage`, `containerCaption` | Photo and size description shown above the bottle stepper |
-| `appsScriptUrl` | The web app link from your deployed Apps Script. Empty = mock mode (nothing saved) |
+| `appsScriptUrl` | The web app link from your deployed Apps Script. Must be set, or orders can't be placed |
 | `CUTOFF` (commented out) | Uncomment and set a date/time to stop taking orders then |
 
 **`Code.gs` > `CONFIG`**
@@ -96,7 +96,7 @@ Nothing to edit for these:
 | Problem | Check |
 |---|---|
 | GitHub Pages shows 404 | Settings > Pages is set to `main` / root; wait a few minutes; `index.html` is at the top level of the repo; repo is public |
-| Black "MOCK MODE" bar shows | `appsScriptUrl` is still empty |
+| "Sorry, something went wrong" on every order | `appsScriptUrl` in `index.html` is empty or wrong |
 | Order fails or nothing appears in the Sheet | Web app is deployed as "Execute as: Me", "Anyone"; you redeployed a new version after editing; you ran `setup` once |
 | Photos missing | File names/case match; files were uploaded to GitHub |
 | Wrong year or weeks | Set `cnyDate` in `CONFIG` to override |
