@@ -11,6 +11,11 @@
         --cream: #fff8e8;
         --ink: #3b2a14;
         --line: #ecdcb8;
+        /* the only four text sizes used on the page */
+        --fs-sm: 0.9rem; /* small notes, hints, errors */
+        --fs-base: 1rem; /* normal text, inputs, buttons */
+        --fs-lg: 1.5rem; /* numbers and sub-headings */
+        --fs-xl: 2rem; /* page title */
       }
       * {
         box-sizing: border-box;
@@ -25,6 +30,15 @@
         background: var(--cream);
         color: var(--ink);
         line-height: 1.5;
+        font-size: var(--fs-base);
+      }
+      button,
+      input,
+      output {
+        font-family: inherit; /* use the page font, not the browser's default */
+      }
+      h2 {
+        font-size: var(--fs-lg);
       }
       header {
         background:
@@ -38,7 +52,7 @@
       }
       header h1 {
         margin: 0;
-        font-size: 2.1rem;
+        font-size: var(--fs-xl);
       }
       header p {
         margin: 6px auto 0;
@@ -71,7 +85,7 @@
         padding: 12px;
         border: 1px solid #d9c79c;
         border-radius: 10px;
-        font-size: 1rem;
+        font-size: var(--fs-base);
       }
       input:focus {
         outline: 2px solid var(--gold);
@@ -89,7 +103,7 @@
         border-radius: 50%;
         border: 1px solid var(--gold);
         background: #fff;
-        font-size: 1.05rem;
+        font-size: var(--fs-base);
         line-height: 1;
         padding: 0;
         cursor: pointer;
@@ -99,14 +113,14 @@
         background: var(--cream);
       }
       .stepper output {
-        font-size: 1.5rem;
+        font-size: var(--fs-lg);
         font-weight: 700;
         min-width: 32px;
         text-align: center;
       }
       .price {
         color: #8a7448;
-        font-size: 0.9rem;
+        font-size: var(--fs-sm);
       }
       .price b {
         font-weight: 800;
@@ -130,11 +144,7 @@
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        font-size: 1.1rem;
-      }
-      .total b {
-        font-size: 1.7rem;
-        color: var(--red);
+        font-size: var(--fs-base);
       }
       .btn {
         display: block;
@@ -144,7 +154,7 @@
         border-radius: 12px;
         background: var(--red);
         color: #fff;
-        font-size: 1.05rem;
+        font-size: var(--fs-base);
         font-weight: 700;
         cursor: pointer;
       }
@@ -159,7 +169,7 @@
       }
       .err {
         color: var(--red);
-        font-size: 0.9rem;
+        font-size: var(--fs-sm);
         margin-top: 6px;
         padding-bottom: 12px;
         min-height: 1.2em;
@@ -179,17 +189,13 @@
         height: 240px;
       }
       .ref {
-        font-size: 1.6rem;
-        font-weight: 800;
         text-align: center;
-        letter-spacing: 1px;
-        color: var(--red);
       }
       .center {
         text-align: center;
       }
       .note {
-        font-size: 0.88rem;
+        font-size: var(--fs-sm);
         color: #7a6638;
       }
       .banner {
@@ -200,19 +206,9 @@
         text-align: center;
         font-weight: 600;
       }
-      .mock {
-        background: #222;
-        color: #ffd;
-        font-size: 0.78rem;
-        text-align: center;
-        padding: 6px;
-      }
     </style>
   </head>
   <body>
-    <div class="mock" id="mockBar">
-      MOCK MODE: orders are not saved anywhere yet
-    </div>
     <header>
       <h1 id="title">Pineapple Tarts 2027 🍍</h1>
       <p>Thank you for your interest in my ahma's homemade pineapple tarts!</p>
@@ -287,16 +283,14 @@
             type="text"
             id="note"
             maxlength="200"
-            placeholder="e.g. weekdays before 7pm"
+            placeholder="e.g. weekdays after 7pm"
           />
         </div>
 
         <div class="card">
           <div class="total"><span>Total</span><b id="total">$25</b></div>
           <div class="err" id="err"></div>
-          <button class="btn" id="submitBtn" type="submit">
-            Place order &amp; get PayNow QR
-          </button>
+          <button class="btn" id="submitBtn" type="submit">Place order</button>
         </div>
       </form>
 
@@ -316,20 +310,18 @@
           >
             <span id="payDesc"></span><b id="payAmt"></b>
           </div>
+          <p class="note" style="margin-top: 20px">
+            Scan with your banking app or payment app
+          </p>
           <div class="qr" id="qr"></div>
-          <p class="note">
-            <b>On your phone?</b> Press and hold the QR to save it, then open
-            your banking app and choose
-            <b>Scan QR → Upload from gallery</b> (DBS, OCBC and UOB all have
-            this).
-            <span id="autoNote"
-              >The amount and order number fill in automatically.</span
-            >
-          </p>
-          <p class="note">
-            <b>On a computer?</b> Just scan the QR above with your banking app.
-          </p>
-          <button class="btn" id="paidBtn" type="button">I have paid!</button>
+          <button
+            class="btn"
+            id="paidBtn"
+            type="button"
+            style="margin-top: 20px"
+          >
+            I have paid!
+          </button>
           <button class="btn alt" id="laterBtn" type="button">
             I'll pay later
           </button>
@@ -361,6 +353,7 @@
       </section>
     </main>
 
+    <script src="qrcode.min.js"></script>
     <script>
       /* ================= CONFIG: edit these each year ================= */
       const CONFIG = {
@@ -374,15 +367,16 @@
         lastPickupDaysBeforeCny: 2, // last pickup day = CNY minus this (2 = skip CNY eve, collect up to the day before)
         flexibleLabel: "Flexible / either week is fine",
         cnyDate: "", // OPTIONAL override, e.g. "2027-02-06". Leave "" to auto-detect.
-        // Paste your Google Apps Script web app URL here (see SETUP.md). Leave "" for mock mode.
+        // Paste your Google Apps Script web app URL here (see SETUP.md). Orders cannot be placed until this is set.
         // OPTIONAL: use your own PayNow QR image instead of the generated one. Put the image file next to
         // index.html and type its name, e.g. "my-paynow-qr.png". Leave "" to use the generated QR (recommended:
         // the generated one fills in the amount and order number for the customer; your own image will not).
-        ownQrImage: "paynow.jpg",
+        ownQrImage: "",
         // OPTIONAL: photo of the container so people can see the size. Put the file next to index.html.
         containerImage: "container.webp",
         containerCaption: "Container size: W 10.5 cm × H 11 cm", // e.g. "Each bottle holds about 30 tarts. Height 15 cm."
-        appsScriptUrl: "",
+        appsScriptUrl:
+          "https://script.google.com/macros/s/AKfycbwxLLOpsg5owKsfJ317tHtAxAGDzUbsqC6B4CEwv23qpzfwQHhESO3JoHwzRPEGO_WL/exec",
       };
 
       /* ===== ORDER CUT-OFF (optional) =====
@@ -502,8 +496,6 @@
       document.title = TITLE;
       $("title").textContent = TITLE;
       $("priceNote").innerHTML = `(<b>$${CONFIG.pricePerBottle}</b> each)`;
-      if (!CONFIG.appsScriptUrl) $("mockBar").classList.remove("hidden");
-      else $("mockBar").classList.add("hidden");
       SEASON.weeks
         .concat([{ week: 0, label: CONFIG.flexibleLabel }])
         .forEach((o) => {
@@ -536,7 +528,6 @@
 
       /* yes/no availability from the Sheet (never shows counts): sold out / closed / which weeks are full */
       async function loadStatus() {
-        if (!CONFIG.appsScriptUrl) return; // mock mode: everything open
         try {
           const st = await (
             await fetch(CONFIG.appsScriptUrl + "?season=" + SEASON.year)
@@ -622,12 +613,12 @@
           im.src = CONFIG.ownQrImage;
           im.alt = "PayNow QR";
           box.appendChild(im);
-          $("autoNote").innerHTML =
-            `Enter the amount shown above (<b>$${current.total}</b>) and use <b>${current.ref}</b> as the payment reference.`;
+          if ($("autoNote"))
+            $("autoNote").innerHTML =
+              `Enter the amount shown above (<b>$${current.total}</b>) and use <b>${current.ref}</b> as the payment reference.`;
           return;
         }
-        $("autoNote").textContent =
-          "The amount and order number fill in automatically.";
+        if ($("autoNote")) $("autoNote").textContent = "";
         if (typeof qrcode === "undefined") {
           box.innerHTML =
             '<div class="note">QR library not loaded (offline?)</div>';
@@ -639,8 +630,8 @@
         const n = q.getModuleCount(),
           cell = 10,
           pad = 4 * cell,
-          head = 70,
-          foot = 50,
+          head = 0,
+          foot = 0,
           W = n * cell + pad * 2;
         const c = document.createElement("canvas");
         c.width = W;
@@ -653,13 +644,6 @@
           for (let k = 0; k < n; k++)
             if (q.isDark(r, k))
               g.fillRect(pad + k * cell, head + pad + r * cell, cell, cell);
-        g.textAlign = "center";
-        g.fillStyle = "#b3202a";
-        g.font = "bold 34px sans-serif";
-        g.fillText(`${current.ref}  ·  $${current.total}`, W / 2, 46);
-        g.fillStyle = "#555";
-        g.font = "22px sans-serif";
-        g.fillText("PayNow: scan with your banking app", W / 2, c.height - 18);
         const img = new Image();
         img.src = c.toDataURL("image/png");
         img.alt = "PayNow QR";
@@ -668,16 +652,8 @@
       }
       /* ---------- backend ---------- */
       async function api(data) {
-        if (!CONFIG.appsScriptUrl) {
-          // MOCK MODE
-          await new Promise((r) => setTimeout(r, 600));
-          if (data.action === "order")
-            return {
-              ok: true,
-              ref: "PT-" + String(Math.floor(Math.random() * 900) + 100),
-            };
-          return { ok: true };
-        }
+        if (!CONFIG.appsScriptUrl)
+          throw new Error("appsScriptUrl is not set in CONFIG");
         const res = await fetch(CONFIG.appsScriptUrl, {
           method: "POST",
           body: JSON.stringify(data),
@@ -740,7 +716,7 @@
             "Sorry, something went wrong. Please try again or message me directly.";
         } finally {
           btn.disabled = false;
-          btn.textContent = "Place order & get PayNow QR";
+          btn.textContent = "Place order";
         }
       });
       function showPay() {
