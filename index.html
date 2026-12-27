@@ -164,6 +164,23 @@
         border: 1px solid var(--red);
         margin-top: 10px;
       }
+      .btn.busy::before {
+        content: "";
+        display: inline-block;
+        width: 0.9em;
+        height: 0.9em;
+        margin-right: 8px;
+        vertical-align: -0.1em;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
       .btn:disabled {
         opacity: 0.6;
       }
@@ -681,7 +698,8 @@
           return location.reload();
         const btn = $("submitBtn");
         btn.disabled = true;
-        btn.textContent = "Placing order…";
+        btn.textContent = "Placing your order…";
+        btn.classList.add("busy");
         try {
           const total = qty * CONFIG.pricePerBottle;
           const r = await api({
@@ -717,6 +735,7 @@
         } finally {
           btn.disabled = false;
           btn.textContent = "Place order";
+          btn.classList.remove("busy");
         }
       });
       function showPay() {
